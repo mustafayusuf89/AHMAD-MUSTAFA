@@ -1,0 +1,192 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidUserPreferences(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'officeName', 'officeStreet', 'officeAddress',
+        'hasOfficeCoords', 'officeLat', 'officeLng',
+        'outstationActive', 'outstationHotelName', 'outstationHotelAddress',
+        'hasOutstationHotelCoords', 'outstationHotelLat', 'outstationHotelLng',
+        'outstationTravelStart', 'outstationTravelEnd',
+        'mealMinHours', 'dayMinHours', 'dayMinKm',
+        'dayAllowanceRate', 'mealAllowanceRate', 'kmRate', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'officeName', 'officeStreet', 'officeAddress',
+        'hasOfficeCoords', 'officeLat', 'officeLng',
+        'outstationActive', 'outstationHotelName', 'outstationHotelAddress',
+        'hasOutstationHotelCoords', 'outstationHotelLat', 'outstationHotelLng',
+        'outstationTravelStart', 'outstationTravelEnd',
+        'mealMinHours', 'dayMinHours', 'dayMinKm',
+        'dayAllowanceRate', 'mealAllowanceRate', 'kmRate', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && data.officeName is string && data.officeName.size() >= 1 && data.officeName.size() <= 120
+      && data.officeStreet is string && data.officeStreet.size() <= 200
+      && data.officeAddress is string && data.officeAddress.size() <= 400
+      && data.hasOfficeCoords is bool
+      && data.officeLat is number && data.officeLat >= -90 && data.officeLat <= 90
+      && data.officeLng is number && data.officeLng >= -180 && data.officeLng <= 180
+      && data.outstationActive is bool
+      && data.outstationHotelName is string && data.outstationHotelName.size() <= 160
+      && data.outstationHotelAddress is string && data.outstationHotelAddress.size() <= 400
+      && data.hasOutstationHotelCoords is bool
+      && data.outstationHotelLat is number && data.outstationHotelLat >= -90 && data.outstationHotelLat <= 90
+      && data.outstationHotelLng is number && data.outstationHotelLng >= -180 && data.outstationHotelLng <= 180
+      && data.outstationTravelStart is string && data.outstationTravelStart.size() <= 40
+      && data.outstationTravelEnd is string && data.outstationTravelEnd.size() <= 40
+      && data.mealMinHours is number && data.mealMinHours >= 0 && data.mealMinHours <= 24
+      && data.dayMinHours is number && data.dayMinHours >= 0 && data.dayMinHours <= 24
+      && data.dayMinKm is number && data.dayMinKm >= 0 && data.dayMinKm <= 5000
+      && data.dayAllowanceRate is number && data.dayAllowanceRate >= 0 && data.dayAllowanceRate <= 10000
+      && data.mealAllowanceRate is number && data.mealAllowanceRate >= 0 && data.mealAllowanceRate <= 10000
+      && data.kmRate is number && data.kmRate >= 0 && data.kmRate <= 100
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkTripBase(data, userId) {
+      return data.keys().hasAll([
+        'ownerId', 'perkara', 'lokasiKerja', 'fullAddress',
+        'hasWorkCoords', 'workLat', 'workLng', 'officeName', 'officeAddress',
+        'startTime', 'endTime', 'isCompleted', 'isOvernight',
+        'baseDistanceKm', 'isRoundTrip', 'travelDistanceKm', 'bonusDistanceKm', 'totalDistanceKm',
+        'durationMinutes', 'qualifiesDay', 'qualifiesMeal', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'stationMode', 'outstationLeg', 'originType', 'travelStartTime', 'travelEndTime',
+        'perkara', 'lokasiKerja', 'fullAddress',
+        'hasWorkCoords', 'workLat', 'workLng', 'officeName', 'officeAddress',
+        'startTime', 'endTime', 'isCompleted', 'isOvernight',
+        'baseDistanceKm', 'isRoundTrip', 'travelDistanceKm', 'bonusDistanceKm', 'totalDistanceKm',
+        'durationMinutes', 'qualifiesDay', 'qualifiesMeal', 'notes', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == userId && isValidId(data.ownerId)
+      && (!('stationMode' in data) || (data.stationMode is string && data.stationMode in ['instation', 'outstation']))
+      && (!('outstationLeg' in data) || (data.outstationLeg is string && data.outstationLeg in ['', 'depart', 'site', 'return']))
+      && (!('originType' in data) || (data.originType is string && data.originType in ['office', 'hotel']))
+      && (!('travelStartTime' in data) || (data.travelStartTime is string && data.travelStartTime.size() <= 40))
+      && (!('travelEndTime' in data) || (data.travelEndTime is string && data.travelEndTime.size() <= 40))
+      && data.perkara is string && data.perkara.size() >= 1 && data.perkara.size() <= 200
+      && data.lokasiKerja is string && data.lokasiKerja.size() >= 1 && data.lokasiKerja.size() <= 200
+      && data.fullAddress is string && data.fullAddress.size() <= 400
+      && data.hasWorkCoords is bool
+      && data.workLat is number && data.workLat >= -90 && data.workLat <= 90
+      && data.workLng is number && data.workLng >= -180 && data.workLng <= 180
+      && data.officeName is string && data.officeName.size() <= 120
+      && data.officeAddress is string && data.officeAddress.size() <= 400
+      && data.startTime is string && data.startTime.size() >= 10 && data.startTime.size() <= 40
+      && data.endTime is string && data.endTime.size() <= 40
+      && data.isCompleted is bool
+      && data.isOvernight is bool
+      && data.baseDistanceKm is number && data.baseDistanceKm >= 0 && data.baseDistanceKm <= 5000
+      && data.isRoundTrip is bool
+      && data.travelDistanceKm is number && data.travelDistanceKm >= 0 && data.travelDistanceKm <= 10000
+      && data.bonusDistanceKm is number && data.bonusDistanceKm >= 0 && data.bonusDistanceKm <= 1000
+      && data.totalDistanceKm is number && data.totalDistanceKm >= 0 && data.totalDistanceKm <= 11000
+      && data.durationMinutes is number && data.durationMinutes >= 0 && data.durationMinutes <= 10080
+      && data.qualifiesDay is bool
+      && data.qualifiesMeal is bool
+      && data.notes is string && data.notes.size() <= 500
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidWorkTripCreate(data, userId) {
+      return isValidWorkTripBase(data, userId)
+        && data.keys().hasAll([
+          'stationMode', 'outstationLeg', 'originType', 'travelStartTime', 'travelEndTime'
+        ]);
+    }
+
+    match /users/{userId}/settings/{settingId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(settingId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && settingId == 'default'
+        && isValidUserPreferences(incoming(), userId)
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && settingId == 'default'
+        && isValidUserPreferences(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'officeName', 'officeStreet', 'officeAddress',
+          'hasOfficeCoords', 'officeLat', 'officeLng',
+          'outstationActive', 'outstationHotelName', 'outstationHotelAddress',
+          'hasOutstationHotelCoords', 'outstationHotelLat', 'outstationHotelLng',
+          'outstationTravelStart', 'outstationTravelEnd',
+          'mealMinHours', 'dayMinHours', 'dayMinKm',
+          'dayAllowanceRate', 'mealAllowanceRate', 'kmRate', 'updatedAt'
+        ]);
+      allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId) && isValidId(settingId);
+    }
+
+    match /users/{userId}/trips/{tripId} {
+      allow get: if isOwner(userId) && isValidId(userId) && isValidId(tripId);
+      allow list: if isOwner(userId) && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(tripId)
+        && isValidWorkTripCreate(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedUser()
+        && isOwner(userId)
+        && isValidId(userId)
+        && isValidId(tripId)
+        && isValidWorkTripBase(incoming(), userId)
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'isCompleted', 'endTime', 'isOvernight', 'durationMinutes',
+            'qualifiesDay', 'qualifiesMeal', 'updatedAt'
+          ])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'stationMode', 'outstationLeg', 'originType', 'travelStartTime', 'travelEndTime',
+            'perkara', 'lokasiKerja', 'fullAddress',
+            'hasWorkCoords', 'workLat', 'workLng', 'officeName', 'officeAddress',
+            'startTime', 'endTime', 'isCompleted', 'isOvernight',
+            'baseDistanceKm', 'isRoundTrip', 'travelDistanceKm', 'bonusDistanceKm', 'totalDistanceKm',
+            'durationMinutes', 'qualifiesDay', 'qualifiesMeal', 'notes', 'updatedAt'
+          ])
+        );
+      allow delete: if isVerifiedUser() && isOwner(userId) && isValidId(userId) && isValidId(tripId);
+    }
+  }
+}

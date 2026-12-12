@@ -1,0 +1,337 @@
+{
+  "entities": {
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Default office location, active outstation hotel/travel session, and day/meal allowance rules for a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the settings owner."
+        },
+        "officeName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120,
+          "description": "Display label for the default office."
+        },
+        "officeStreet": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 200,
+          "description": "Street name of the default office."
+        },
+        "officeAddress": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Full formatted address of the default office."
+        },
+        "hasOfficeCoords": {
+          "type": "boolean",
+          "description": "Whether valid coordinates are stored for the default office."
+        },
+        "officeLat": {
+          "type": "number",
+          "description": "Latitude of the default office."
+        },
+        "officeLng": {
+          "type": "number",
+          "description": "Longitude of the default office."
+        },
+        "outstationActive": {
+          "type": "boolean",
+          "description": "Whether an outstation travel session is currently active."
+        },
+        "outstationHotelName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 160,
+          "description": "Name or street of the outstation hotel/lodging."
+        },
+        "outstationHotelAddress": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Full address of the outstation hotel/lodging."
+        },
+        "hasOutstationHotelCoords": {
+          "type": "boolean",
+          "description": "Whether coordinates are stored for the outstation hotel."
+        },
+        "outstationHotelLat": {
+          "type": "number",
+          "description": "Latitude of the outstation hotel."
+        },
+        "outstationHotelLng": {
+          "type": "number",
+          "description": "Longitude of the outstation hotel."
+        },
+        "outstationTravelStart": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "ISO datetime when the active outstation trip departed from office."
+        },
+        "outstationTravelEnd": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "ISO datetime when the outstation trip returned and closed at office."
+        },
+        "mealMinHours": {
+          "type": "number",
+          "description": "Minimum work hours required to qualify for meal allowance."
+        },
+        "dayMinHours": {
+          "type": "number",
+          "description": "Minimum work hours required to qualify for day allowance."
+        },
+        "dayMinKm": {
+          "type": "number",
+          "description": "One-way site distance threshold in km for day allowance."
+        },
+        "dayAllowanceRate": {
+          "type": "number",
+          "description": "Day allowance rate in MYR."
+        },
+        "mealAllowanceRate": {
+          "type": "number",
+          "description": "Meal allowance rate in MYR."
+        },
+        "kmRate": {
+          "type": "number",
+          "description": "Mileage claim rate per km in MYR."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last settings update."
+        }
+      },
+      "required": [
+        "ownerId",
+        "officeName",
+        "officeStreet",
+        "officeAddress",
+        "hasOfficeCoords",
+        "officeLat",
+        "officeLng",
+        "outstationActive",
+        "outstationHotelName",
+        "outstationHotelAddress",
+        "hasOutstationHotelCoords",
+        "outstationHotelLat",
+        "outstationHotelLng",
+        "outstationTravelStart",
+        "outstationTravelEnd",
+        "mealMinHours",
+        "dayMinHours",
+        "dayMinKm",
+        "dayAllowanceRate",
+        "mealAllowanceRate",
+        "kmRate",
+        "updatedAt"
+      ]
+    },
+    "WorkTrip": {
+      "title": "WorkTrip",
+      "description": "Stamped field work log supporting in-station (office) and outstation (office/hotel + travel start/close) modes.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the work trip owner."
+        },
+        "stationMode": {
+          "type": "string",
+          "enum": ["instation", "outstation"],
+          "description": "Whether the trip is in-station (from office) or outstation."
+        },
+        "outstationLeg": {
+          "type": "string",
+          "enum": ["", "depart", "site", "return"],
+          "description": "Outstation phase: depart (Day 1 to destination), site (hotel to site), or return (last day back to office)."
+        },
+        "originType": {
+          "type": "string",
+          "enum": ["office", "hotel"],
+          "description": "Origin type used for this trip: default office or outstation hotel."
+        },
+        "travelStartTime": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Outstation travel departure time."
+        },
+        "travelEndTime": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Outstation travel close/arrival time back at office."
+        },
+        "perkara": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Purpose or description of the work task."
+        },
+        "lokasiKerja": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "description": "Street name of the stamped work location."
+        },
+        "fullAddress": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Full address context of the stamped work location."
+        },
+        "hasWorkCoords": {
+          "type": "boolean",
+          "description": "Whether valid GPS coordinates are stored for the work location."
+        },
+        "workLat": {
+          "type": "number",
+          "description": "Latitude of the work location."
+        },
+        "workLng": {
+          "type": "number",
+          "description": "Longitude of the work location."
+        },
+        "officeName": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 120,
+          "description": "Origin label (default office or hotel) used for this trip."
+        },
+        "officeAddress": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 400,
+          "description": "Origin address used for this trip."
+        },
+        "startTime": {
+          "type": "string",
+          "minLength": 10,
+          "maxLength": 40,
+          "description": "Local ISO date-time string when work started."
+        },
+        "endTime": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40,
+          "description": "Local ISO date-time string when work ended, or empty while ongoing."
+        },
+        "isCompleted": {
+          "type": "boolean",
+          "description": "Completion tick (Selesai) to distinguish overnight/ongoing work."
+        },
+        "isOvernight": {
+          "type": "boolean",
+          "description": "Whether the work spanned past midnight into the next morning."
+        },
+        "baseDistanceKm": {
+          "type": "number",
+          "description": "One-way distance in kilometers before round-trip and +1km/10km bonus."
+        },
+        "isRoundTrip": {
+          "type": "boolean",
+          "description": "Whether travel distance includes return trip to origin."
+        },
+        "travelDistanceKm": {
+          "type": "number",
+          "description": "Actual travel distance in kilometers before +1km per 10km bonus."
+        },
+        "bonusDistanceKm": {
+          "type": "number",
+          "description": "Additional 1km for every 10km traveled."
+        },
+        "totalDistanceKm": {
+          "type": "number",
+          "description": "Total claimable distance in kilometers including bonus."
+        },
+        "durationMinutes": {
+          "type": "number",
+          "description": "Calculated work duration in minutes."
+        },
+        "qualifiesDay": {
+          "type": "boolean",
+          "description": "Whether the trip qualifies for day allowance."
+        },
+        "qualifiesMeal": {
+          "type": "boolean",
+          "description": "Whether the trip qualifies for meal allowance."
+        },
+        "notes": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 500,
+          "description": "Optional remarks for the work trip."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was created."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when the record was last updated."
+        }
+      },
+      "required": [
+        "ownerId",
+        "stationMode",
+        "outstationLeg",
+        "originType",
+        "travelStartTime",
+        "travelEndTime",
+        "perkara",
+        "lokasiKerja",
+        "fullAddress",
+        "hasWorkCoords",
+        "workLat",
+        "workLng",
+        "officeName",
+        "officeAddress",
+        "startTime",
+        "endTime",
+        "isCompleted",
+        "isOvernight",
+        "baseDistanceKm",
+        "isRoundTrip",
+        "travelDistanceKm",
+        "bonusDistanceKm",
+        "totalDistanceKm",
+        "durationMinutes",
+        "qualifiesDay",
+        "qualifiesMeal",
+        "notes",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/users/{userId}/settings/{settingId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "User-scoped default office, outstation hotel session, and allowance configuration."
+    },
+    "/users/{userId}/trips/{tripId}": {
+      "schema": {
+        "$ref": "#/entities/WorkTrip"
+      },
+      "description": "User-scoped stamped work trips and mileage records."
+    }
+  }
+}

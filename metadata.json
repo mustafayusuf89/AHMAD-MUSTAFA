@@ -1,0 +1,6 @@
+{
+  "name": "Apps Miles",
+  "description": "Aplikasi penjejak lokasi kerja, jarak perjalanan (+1km setiap 10km), masa kerja termasuk syif hingga pagi, dan kelayakan elaun harian/makan.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

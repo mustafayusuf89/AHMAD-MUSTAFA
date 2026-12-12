@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="512" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFDFC" />
+      <stop offset="100%" stop-color="#F5ECEE" />
+    </linearGradient>
+    <linearGradient id="maroonBody" x1="120" y1="180" x2="400" y2="340" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#9F1239" />
+      <stop offset="55%" stop-color="#800020" />
+      <stop offset="100%" stop-color="#580818" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded tile background with subtle maroon border -->
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="10" y="10" width="492" height="492" rx="102" stroke="#800020" stroke-opacity="0.16" stroke-width="8" />
+
+  <!-- Ground / road line -->
+  <rect x="84" y="356" width="344" height="14" rx="7" fill="#CBD5E1" />
+  <rect x="116" y="360" width="56" height="6" rx="3" fill="#800020" fill-opacity="0.35" />
+  <rect x="340" y="360" width="56" height="6" rx="3" fill="#800020" fill-opacity="0.35" />
+
+  <!-- Maroon Car Silhouette -->
+  <path
+    d="M112 292C102 292 94 284 94 274V248C94 234 103 222 116 218L150 208L188 164C198 152 213 146 229 146H314C332 146 349 154 360 168L392 210L414 218C426 222 434 234 434 247V274C434 284 426 292 416 292H112Z"
+    fill="url(#maroonBody)"
+  />
+
+  <!-- Roof / hood accent highlight -->
+  <path
+    d="M214 158H310C324 158 337 164 346 175L372 208H168L198 173C203 164 208 158 214 158Z"
+    fill="#F8FAFC"
+  />
+  <!-- Center window pillar -->
+  <rect x="262" y="156" width="14" height="54" fill="#800020" />
+
+  <!-- Side body crease -->
+  <path d="M138 244H386" stroke="#FDA4AF" stroke-opacity="0.4" stroke-width="6" stroke-linecap="round" />
+
+  <!-- Headlight (right / front) -->
+  <rect x="404" y="236" width="24" height="18" rx="7" fill="#FEF08A" />
+  <!-- Tail light (left / rear) -->
+  <rect x="96" y="238" width="16" height="18" rx="6" fill="#FB7185" />
+
+  <!-- Wheel arches -->
+  <circle cx="168" cy="296" r="46" fill="#FAF5F6" />
+  <circle cx="358" cy="296" r="46" fill="#FAF5F6" />
+
+  <!-- Tires -->
+  <circle cx="168" cy="296" r="36" fill="#0F172A" />
+  <circle cx="358" cy="296" r="36" fill="#0F172A" />
+
+  <!-- Alloy rims -->
+  <circle cx="168" cy="296" r="18" fill="#E2E8F0" />
+  <circle cx="358" cy="296" r="18" fill="#E2E8F0" />
+  <circle cx="168" cy="296" r="7" fill="#800020" />
+  <circle cx="358" cy="296" r="7" fill="#800020" />
+</svg>
